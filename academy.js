@@ -310,6 +310,11 @@
       summary.replaceChildren(node("strong", names[row.verdict] || "Разбор"),
         node("p", row.observation), node("p", row.nextStep, "panel-hint"));
     }
+    if (publicDemo) {
+      check.hidden = true;
+      status.textContent = "Сравни своё предложение с примерами выше и проверь, подходит ли правило.";
+      return form;
+    }
     showReview(grammarProgress[id]?.review);
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -390,6 +395,18 @@
     wordButton.disabled = true;
     wordStatus.textContent = "Подбираю перевод и пример…";
     if (!wordDialog.open) wordDialog.showModal();
+    if (publicDemo) {
+      wordInput.placeholder = "Введи перевод";
+      const saved = savedTranslation(term, "en");
+      if (saved) {
+        wordInput.value = saved.translation;
+        lookedUpWord.context = sentence || saved.context;
+        $("wordExample").textContent = lookedUpWord.context;
+        wordButton.disabled = false;
+      }
+      wordStatus.textContent = saved ? "Перевод из твоей колоды." : "Введи перевод, чтобы сохранить слово и пример в карточки.";
+      return;
+    }
     const lookup = JSON.stringify([term.toLowerCase(), sentence]);
     try {
       const result = translations.get(lookup) || await postJson("/api/card", {
@@ -459,7 +476,7 @@
     const status = $("bookStatus");
     status.textContent = `Загружаю ${title}…`;
     try {
-      const response = await fetch(`/books/pg${edition}.json`, { signal: request.signal });
+      const response = await fetch(`books/pg${edition}.json`, { signal: request.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { chapters, words } = await response.json();
       if (!Array.isArray(chapters) || !chapters.length) throw new Error("No chapters");

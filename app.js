@@ -1,3 +1,5 @@
+const publicDemo = location.hostname.endsWith(".github.io");
+
 // ================= ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =================
 const tabBtns = document.querySelectorAll(".tab-btn");
 const tabContents = document.querySelectorAll(".tab-content");
@@ -80,6 +82,19 @@ function detectLanguage(word, preferred) {
   if (hasEnglish && hasRussian) return preferred;
   if (hasEnglish) return "en";
   if (hasRussian) return "ru";
+  return null;
+}
+
+function savedTranslation(term, source) {
+  const normalized = term.trim().toLowerCase();
+  for (const card of new Set([...deck, ...defaultCards])) {
+    if ((card.sourceLang || "en") === source && card.term.toLowerCase() === normalized) {
+      return { translation: card.trans, context: card.context };
+    }
+    if ((card.sourceLang || "en") !== source && card.trans.toLowerCase().split(/[,;]/).some(value => value.trim() === normalized)) {
+      return { translation: card.term, context: card.context };
+    }
+  }
   return null;
 }
 
@@ -168,7 +183,7 @@ let savingCard = false;
 async function postJson(path, body, signal) {
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(path.replace(/^\//, ""), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -240,6 +255,17 @@ function requestSuggestion() {
   if (!language || language !== sourceLanguage) {
     setCardStatus("Введи слово или короткую фразу на выбранном языке.", "error");
     return false;
+  }
+  if (publicDemo) {
+    const cached = savedTranslation(term, language);
+    if (!cached) {
+      setCardStatus("Введи перевод вручную. В демо автозаполнение использует твою колоду.", "");
+      return false;
+    }
+    if (!transInput.value.trim()) transInput.value = cached.translation;
+    if (!contextInput.value.trim()) contextInput.value = cached.context;
+    setCardStatus("");
+    return true;
   }
   if (window.location.protocol === "file:") {
     setCardStatus("Для автоперевода открой тренажёр по адресу http://127.0.0.1:3000.", "error");
@@ -321,6 +347,14 @@ const checkBtn = document.getElementById("checkBtn");
 const micBtn = document.getElementById("micBtn");
 const speakOutBtn = document.getElementById("speakOutBtn");
 const aiResultBox = document.getElementById("aiResultBox");
+if (publicDemo) {
+  document.getElementById("cardHint").textContent = "Введи слово и перевод. Если слово уже есть в колоде, перевод заполнится автоматически.";
+  transInput.placeholder = "Введи перевод";
+  document.getElementById("tutorIntro").textContent = "Набери ответ или потренируйся диктовать по-английски.";
+  checkBtn.hidden = true;
+  speakOutBtn.hidden = true;
+  showStatus("Разбор через ИИ доступен при запуске полной версии.");
+}
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const recognition = SpeechRecognition ? new SpeechRecognition() : null;
@@ -446,7 +480,8 @@ if (recognition) {
 
     if (transcript) {
       userInput.value = transcript;
-      checkTextWithAI();
+      if (publicDemo) showStatus("Расшифровка готова. Её можно отредактировать в поле ответа.");
+      else checkTextWithAI();
     } else {
       lastCorrectedText = "";
       updateControls();

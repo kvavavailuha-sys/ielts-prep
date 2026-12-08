@@ -30,7 +30,7 @@
   }
 
   async function api(action, body = {}, signal) {
-    const response = await fetch(`/api/writing/${action}`, {
+    const response = await fetch(`api/writing/${action}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal
     });
     const data = await response.json();
@@ -50,7 +50,7 @@
 
   function updateWords() {
     const count = (text.value.match(wordPattern) || []).length;
-    $("writingWords").textContent = `${count} слов · Цель 250+${count < 120 ? " · Для проверки нужно от 120" : ""}`;
+    $("writingWords").textContent = `${count} слов · Цель 250+${!publicDemo && count < 120 ? " · Для проверки нужно от 120" : ""}`;
   }
 
   function showTask() {
@@ -221,6 +221,44 @@
     updateWords();
   });
 
+  $("writingExampleButton").addEventListener("click", event => {
+    const example = $("writingExample");
+    example.hidden = !example.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(!example.hidden));
+    event.currentTarget.textContent = example.hidden ? "Посмотреть пример" : "Скрыть пример";
+  });
+  $("openWriting").addEventListener("click", () => {
+    openSection("writing");
+    $("writingStart").focus();
+  });
+
+  if (publicDemo) {
+    $("writingPlan").hidden = true;
+    $("writingSelfCheck").hidden = false;
+    $("writingIntro").textContent = "Напиши эссе и пройдись по четырём критериям самопроверки. Черновик сохранится в этом браузере.";
+    $("writingSteps").children[1].textContent = "Проверь структуру и аргументы";
+    $("writingSteps").children[2].textContent = "Перечитай и исправь текст";
+    $("writingCrosslinkHint").textContent = "Потренируй IELTS Writing Task 2 с заданиями и чек-листом.";
+    $("openWriting").textContent = "Открыть практику эссе →";
+    $("writingStart").textContent = "Начать эссе";
+    $("writingSubmit").textContent = "Показать самопроверку";
+    $("writingPrivacy").textContent = "Самопроверка доступна в демо. Индивидуальный ИИ-разбор работает в полной версии.";
+    $("writingStart").addEventListener("click", event => {
+      event.preventDefault();
+      focusEditor();
+    });
+    editor.addEventListener("submit", event => {
+      event.preventDefault();
+      const count = (text.value.match(wordPattern) || []).length;
+      const target = 250;
+      $("writingSelfCheckResult").textContent = `Слов в эссе: ${count}. ${count < target ? `До ориентира в ${target} слов осталось ${target - count}.` : `Ориентир в ${target} слов достигнут.`}`;
+      $("writingSelfCheck").scrollIntoView({ block: "start" });
+      $("writingSelfCheckTitle").focus({ preventScroll: true });
+    });
+    if (url.hash === "#writing") openSection("writing");
+    return;
+  }
+
   editor.addEventListener("submit", async event => {
     event.preventDefault();
     if (reviewing) return;
@@ -315,16 +353,6 @@
     event.preventDefault();
     if (state && !state.firstFree && !state.access?.remaining && state.history.length) showReview(state.history[0], true);
     else focusEditor();
-  });
-  $("writingExampleButton").addEventListener("click", event => {
-    const example = $("writingExample");
-    example.hidden = !example.hidden;
-    event.currentTarget.setAttribute("aria-expanded", String(!example.hidden));
-    event.currentTarget.textContent = example.hidden ? "Посмотреть пример" : "Скрыть пример";
-  });
-  $("openWriting").addEventListener("click", () => {
-    openSection("writing");
-    $("writingStart").focus();
   });
   document.addEventListener("ielts-section-change", ({ detail }) => {
     if (detail === "writing" && !reviewing) load().catch(error => { reviewStatus.textContent = error.message; });

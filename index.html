@@ -152,10 +152,10 @@
     <section id="ai-tutor" class="tab-content">
       <div class="section-heading">
         <h1>Writing &amp; Speaking</h1>
-        <p>Напиши эссе или надиктуй ответ, чтобы получить разбор и вариант уровня C1.</p>
+        <p id="tutorIntro">Напиши эссе или надиктуй ответ, чтобы получить разбор и вариант уровня C1.</p>
       </div>
       <aside class="panel writing-crosslink">
-        <p><strong>Готовишься к IELTS Writing Task 2?</strong> Попробуй разбор эссе по четырём критериям.</p>
+        <p id="writingCrosslinkHint"><strong>Готовишься к IELTS Writing Task 2?</strong> Попробуй разбор эссе по четырём критериям.</p>
         <button type="button" class="btn subtle" id="openWriting">Первый разбор бесплатно →</button>
       </aside>
       <div class="tutor-grid">
@@ -183,13 +183,13 @@
         <div>
           <p class="writing-kicker">IELTS Writing Task 2</p>
           <h1>Знай, что исправить в следующем эссе</h1>
-          <p>Получи разбор по четырём критериям, исправь слабое место и сравни новую версию с первой.</p>
+          <p id="writingIntro">Получи разбор по четырём критериям, исправь слабое место и сравни новую версию с первой.</p>
           <div class="writing-actions">
             <a href="#writingEditor" class="btn writing-start" id="writingStart">Начать бесплатный разбор</a>
             <button type="button" class="writing-example-link" id="writingExampleButton" aria-controls="writingExample" aria-expanded="false">Посмотреть пример</button>
           </div>
         </div>
-        <ol class="writing-steps" aria-label="Этапы практики">
+        <ol class="writing-steps" id="writingSteps" aria-label="Этапы практики">
           <li>Напиши эссе по заданию</li>
           <li>Разбери ошибки на своих примерах</li>
           <li>Перепиши и сравни версии</li>
@@ -221,7 +221,7 @@
               <button type="button" class="btn subtle" id="writingCancelRevision" hidden>Отменить сравнение</button>
             </div>
             <p class="test-message" id="writingStatus" role="status"></p>
-            <p class="panel-hint">Учебный разбор без прогнозируемого балла. В истории сохраняются замечания и короткие цитаты из эссе.</p>
+            <p class="panel-hint" id="writingPrivacy">Учебный разбор без прогнозируемого балла. В истории сохраняются замечания и короткие цитаты из эссе.</p>
           </form>
 
           <article class="panel writing-result" id="writingResult" hidden aria-labelledby="writingResultTitle">
@@ -239,6 +239,17 @@
             <div id="writingHistoryItems"></div>
           </section>
         </div>
+
+        <aside class="panel writing-plan" id="writingSelfCheck" hidden aria-labelledby="writingSelfCheckTitle">
+          <h2 id="writingSelfCheckTitle" tabindex="-1">Чек-лист эссе</h2>
+          <p id="writingSelfCheckResult" class="panel-hint" role="status"></p>
+          <ul class="writing-benefits">
+            <li>Я ответил на все части задания и обозначил позицию.</li>
+            <li>В каждом основном абзаце есть одна мысль и пример.</li>
+            <li>Я перечитал текст и проверил точность слов.</li>
+            <li>Я проверил формы глаголов, артикли и пунктуацию.</li>
+          </ul>
+        </aside>
 
         <aside class="panel writing-plan" id="writingPlan" aria-labelledby="writingPlanTitle">
           <h2 id="writingPlanTitle">Writing Plus</h2>

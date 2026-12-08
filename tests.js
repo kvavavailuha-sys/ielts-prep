@@ -97,6 +97,7 @@
   }
 
   function offerPlacement() {
+    if (publicDemo) return;
     const cycle = lastPlacement()?.nextAt ?? "initial";
     const openingWriting = document.readyState === "loading" && (location.hash === "#writing" || new URLSearchParams(location.search).has("writing_checkout"));
     if (openingWriting || $("writing").classList.contains("active")) return;
@@ -422,7 +423,8 @@
     }
     const writing = result.report?.writing?.level;
     if (!IELTS_LEVELS.includes(writing)) {
-      return "Для общего ориентира пока мало данных по Writing. Баллы за Listening и Reading доступны ниже.";
+      return publicDemo ? "В демо доступны результаты по Listening и Reading. Общий уровень не рассчитывается."
+        : "Для общего ориентира пока мало данных по Writing. Баллы за Listening и Reading доступны ниже.";
     }
     const minimum = Math.min(...[writing, ...estimates.map(row => row.level)].map(level => IELTS_LEVELS.indexOf(level)));
     return `Для тренировки начни с ${IELTS_LEVELS[minimum]}. Ориентир основан на Listening, Reading и Writing. Уровень устной речи отдельно не определён.`;
@@ -480,7 +482,7 @@
     } else {
       const minimum = writing ? 15 : 10;
       const waiting = result.pendingAt && Date.now() - result.pendingAt < 125000;
-      const message = count < minimum ? "Мало текста для оценки." : row?.evidence || result.gradeError ||
+      const message = publicDemo ? "Практика пройдена. Оценка ответа доступна в полной версии." : count < minimum ? "Мало текста для оценки." : row?.evidence || result.gradeError ||
         (waiting ? "Локальная модель оценивает ответ…" : "Разбор модели недоступен для этой попытки.");
       panel.append(node("p", message, waiting && !row && !result.gradeError && count >= minimum
         ? "panel-hint grade-pending" : "panel-hint"));
@@ -560,7 +562,7 @@
       listening: scoreObjective(definition.bundles[0], attempt.answers[0], attempt.played),
       reading: scoreObjective(definition.bundles[1], attempt.answers[1]),
       writingWords, speakingWords, oral: attempt.oral,
-      pendingAt: Object.keys(samples).length ? completedAt : null
+      pendingAt: !publicDemo && Object.keys(samples).length ? completedAt : null
     };
     if (attempt.kind === "placement") state.history.push(result);
     else state.practice = result;
