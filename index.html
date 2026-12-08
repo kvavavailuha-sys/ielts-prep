@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>IELTS Prep — карточки и практика</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="academy.css">
+  <link rel="stylesheet" href="writing.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script src="academy-shell.js"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="header-brand">
+        <button type="button" class="header-icon menu-trigger" id="openStudyMenu" aria-label="Открыть учебное меню" title="Учебное меню" aria-haspopup="dialog" aria-controls="studyMenu"><span aria-hidden="true"></span></button>
+        <div class="brand"><span class="brand-icon" aria-hidden="true"></span>IELTS <span>Prep</span></div>
+      </div>
+      <nav class="tabs" aria-label="Разделы тренажёра">
+        <button type="button" class="tab-btn active" data-tab="quizlet" aria-current="page">Карточки</button>
+        <button type="button" class="tab-btn" data-tab="ai-tutor" aria-label="Writing &amp; Speaking"><span class="tab-full-label">Writing &amp; Speaking</span><span class="tab-short-label" aria-hidden="true">Практика</span></button>
+        <button type="button" class="tab-btn" data-tab="writing">IELTS эссе</button>
+        <button type="button" class="tab-btn" data-tab="tests">Тесты</button>
+      </nav>
+      <div class="header-tools">
+        <button type="button" id="themeToggle" class="header-icon theme-toggle" aria-label="Включить тёмную тему"><span id="themeIcon" aria-hidden="true">☾</span></button>
+        <details class="focus-player" id="focusPlayer">
+          <summary aria-label="Музыка"><span aria-hidden="true">♫</span><span class="focus-trigger-label">Музыка</span></summary>
+          <div class="focus-popover">
+            <h2>Музыка для учёбы</h2>
+            <div class="focus-now">
+              <div class="focus-disc" id="focusDisc" aria-hidden="true">♩</div>
+              <div class="focus-meta">
+                <strong id="focusTitle"></strong>
+                <span id="focusPlaybackStatus" role="status">На паузе</span>
+              </div>
+            </div>
+            <div class="focus-controls">
+              <button class="btn subtle" type="button" id="focusPrevious" aria-label="Предыдущий трек" title="Предыдущий трек">|‹</button>
+              <button class="btn primary" type="button" id="focusPlay">Воспроизвести</button>
+              <button class="btn subtle" type="button" id="focusNext" aria-label="Следующий трек" title="Следующий трек">›|</button>
+            </div>
+            <div class="focus-volume">
+              <label for="focusVolume">Громкость</label>
+              <input id="focusVolume" type="range" min="0" max="100" value="35">
+            </div>
+            <div class="focus-list" id="focusTracks"></div>
+          </div>
+        </details>
+        <details class="streak" id="studyStreak">
+          <summary><span aria-hidden="true">🔥</span> <strong id="streakCount">0 дней</strong></summary>
+          <div class="streak-popover">
+            <strong>Серия занятий</strong>
+            <p id="streakToday">Сегодня 0:00 / 30:00</p>
+            <progress id="streakProgress" aria-label="Активная практика сегодня" value="0" max="1800"></progress>
+            <p>День засчитывается после 30 минут активной практики. При скрытой вкладке или после трёх минут без действий отсчёт останавливается.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quizlet" class="tab-content active">
+      <div class="section-heading">
+        <h1>Словарные карточки</h1>
+        <p>Сохраняй новые слова и повторяй их с примерами.</p>
+        <a class="btn subtle deck-jump" href="#myDeck">Повторить карточки ↓</a>
+      </div>
+      <figure class="study-quote" id="studyQuote">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <div class="quote-content">
+          <blockquote id="quoteOriginal" lang="en"></blockquote>
+          <p id="quoteTranslation"></p>
+        </div>
+        <button type="button" class="quote-next" id="quoteNext" title="Следующая цитата" aria-label="Следующая цитата">→</button>
+        <span class="screen-reader-only" id="quoteAnnouncement" role="status"></span>
+        <progress class="quote-timing" id="quoteTiming" max="300000" value="0" aria-label="До смены цитаты"></progress>
+        <figcaption class="quote-credit">
+          <span id="quoteAuthor"></span>
+          <a id="quoteSource" target="_blank" rel="noopener noreferrer">Источник <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+      <div class="study-grid">
+        <form class="panel add-card-form" id="addCardForm">
+          <h2>Новая карточка</h2>
+          <p class="panel-hint" id="cardHint">Введи слово. Перевод и пример появятся автоматически.</p>
+          <div class="language-switch">
+            <span id="sourceLanguage" class="language-name language-source">Английский</span>
+            <button type="button" id="swapLanguages" class="swap-btn" aria-label="Поменять языки местами" title="Поменять языки местами">⇄</button>
+            <span id="targetLanguage" class="language-name">Русский</span>
+          </div>
+          <div class="field">
+            <label for="termInput">Слово или фраза</label>
+            <input type="text" id="termInput" lang="en" placeholder="Например, resilient" maxlength="80"
+              aria-describedby="cardHint" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="transInput">Перевод</label>
+            <input type="text" id="transInput" lang="ru" placeholder="Появится автоматически" maxlength="160" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="contextInput">Пример на английском</label>
+            <textarea id="contextInput" lang="en" rows="2" maxlength="360" placeholder="Предложение со словом"></textarea>
+          </div>
+          <button type="submit" class="btn primary add-btn" id="addCardBtn" disabled>
+            <span aria-hidden="true" class="add-icon">+</span><span id="addCardLabel">Добавить карточку</span>
+          </button>
+          <p class="card-status" id="cardStatus" role="status"></p>
+        </form>
+
+        <div class="flashcard-area" id="myDeck" tabindex="-1">
+          <div class="deck-header">
+            <div><h2>Моя колода</h2><p id="deckCount" class="deck-count"></p></div>
+            <button type="button" id="shuffleBtn" class="btn subtle"><span aria-hidden="true">⤨</span> Перемешать</button>
+          </div>
+          <button type="button" class="card" id="flashcard">
+            <span class="card-inner">
+              <span class="card-face card-front">
+                <span class="card-language" id="frontLanguage">Английский</span>
+                <span class="card-body">
+                  <span class="card-word" id="cardTerm" lang="en"></span>
+                  <span class="context" id="cardContext" lang="en" hidden></span>
+                </span>
+                <span class="flip-hint"><span aria-hidden="true">↻</span> Показать перевод</span>
+              </span>
+              <span class="card-face card-back" aria-hidden="true">
+                <span class="card-language" id="backLanguage">Русский</span>
+                <span class="card-body">
+                  <span class="card-word" id="cardTrans" lang="ru"></span>
+                  <span class="context" id="cardBackContext" lang="en" hidden></span>
+                </span>
+                <span class="flip-hint"><span aria-hidden="true">↻</span> Показать слово</span>
+              </span>
+            </span>
+          </button>
+          <div class="controls">
+            <button type="button" id="prevBtn" class="btn subtle" aria-label="Предыдущая карточка">← <span>Назад</span></button>
+            <div class="deck-position">
+              <span id="counter"></span>
+              <progress id="deckProgress" aria-label="Позиция в колоде" value="0" max="1"></progress>
+            </div>
+            <button type="button" id="nextBtn" class="btn subtle" aria-label="Следующая карточка"><span>Вперёд</span> →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-tutor" class="tab-content">
+      <div class="section-heading">
+        <h1>Writing &amp; Speaking</h1>
+        <p>Напиши эссе или надиктуй ответ, чтобы получить разбор и вариант уровня C1.</p>
+      </div>
+      <aside class="panel writing-crosslink">
+        <p><strong>Готовишься к IELTS Writing Task 2?</strong> Попробуй разбор эссе по четырём критериям.</p>
+        <button type="button" class="btn subtle" id="openWriting">Первый разбор бесплатно →</button>
+      </aside>
+      <div class="tutor-grid">
+        <div class="panel ai-box">
+          <h2>Твой ответ</h2>
+          <textarea id="userInput" lang="en" aria-label="Текст на английском для проверки" maxlength="10000"
+            placeholder="Начни писать на английском…"></textarea>
+          <div class="ai-controls">
+            <button type="button" id="checkBtn" class="btn primary">Проверить через ИИ</button>
+            <button type="button" id="micBtn" class="btn subtle">Диктовать</button>
+          </div>
+        </div>
+        <div class="panel tutor-result">
+          <h2>Разбор ответа</h2>
+          <div class="result-box" id="aiResultBox" role="status">
+            <p class="placeholder-text">Здесь появятся замечания по грамматике и лексике.</p>
+          </div>
+          <button type="button" id="speakOutBtn" class="btn subtle" disabled>Озвучить ответ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="writing" class="tab-content">
+      <div class="writing-hero">
+        <div>
+          <p class="writing-kicker">IELTS Writing Task 2</p>
+          <h1>Знай, что исправить в следующем эссе</h1>
+          <p>Получи разбор по четырём критериям, исправь слабое место и сравни новую версию с первой.</p>
+          <div class="writing-actions">
+            <a href="#writingEditor" class="btn writing-start" id="writingStart">Начать бесплатный разбор</a>
+            <button type="button" class="writing-example-link" id="writingExampleButton" aria-controls="writingExample" aria-expanded="false">Посмотреть пример</button>
+          </div>
+        </div>
+        <ol class="writing-steps" aria-label="Этапы практики">
+          <li>Напиши эссе по заданию</li>
+          <li>Разбери ошибки на своих примерах</li>
+          <li>Перепиши и сравни версии</li>
+        </ol>
+      </div>
+
+      <article class="panel writing-example" id="writingExample" hidden>
+        <h2>Пример замечания к эссе</h2>
+        <p lang="en"><s>Public transport make cities cleaner.</s> → Public transport <strong>makes</strong> cities cleaner.</p>
+        <p>Грамматика · <i lang="en">Public transport</i> здесь в единственном числе, поэтому глагол принимает окончание <i lang="en">-s</i>.</p>
+        <p><strong>Что потренировать</strong> · Найди ещё два подлежащих в своём эссе и проверь формы их глаголов.</p>
+      </article>
+
+      <div class="writing-grid">
+        <div class="writing-workspace">
+          <form class="panel writing-editor" id="writingEditor">
+            <div class="writing-panel-title"><h2>Твоё эссе</h2><span id="writingAllowance" class="writing-label" hidden></span></div>
+            <p class="test-message" id="writingRevision" hidden></p>
+            <div class="field"><label for="writingTask">Тема</label><select id="writingTask"></select></div>
+            <p class="writing-prompt" id="writingPrompt" lang="en"></p>
+            <div class="field">
+              <label for="writingText">Ответ на английском</label>
+              <textarea id="writingText" lang="en" maxlength="8000" required aria-describedby="writingWords" placeholder="Начни с позиции и развей её в двух аргументах…"></textarea>
+            </div>
+            <p class="panel-hint" id="writingWords">0 слов · Цель 250+</p>
+            <div class="writing-actions">
+              <button type="submit" class="btn primary" id="writingSubmit">Получить разбор</button>
+              <button type="button" class="btn subtle" id="writingStop" hidden>Отменить проверку</button>
+              <button type="button" class="btn subtle" id="writingCancelRevision" hidden>Отменить сравнение</button>
+            </div>
+            <p class="test-message" id="writingStatus" role="status"></p>
+            <p class="panel-hint">Учебный разбор без прогнозируемого балла. В истории сохраняются замечания и короткие цитаты из эссе.</p>
+          </form>
+
+          <article class="panel writing-result" id="writingResult" hidden aria-labelledby="writingResultTitle">
+            <div class="writing-panel-title"><h2 id="writingResultTitle" tabindex="-1">Разбор эссе</h2><span class="writing-label" id="writingResultMeta"></span></div>
+            <div class="writing-criteria" id="writingCriteria"></div>
+            <div class="writing-exercise" id="writingExercise"></div>
+            <div class="writing-comparison" id="writingComparison" hidden></div>
+            <div class="writing-actions">
+              <button type="button" class="btn primary" id="writingRevise">Переписать и сравнить</button>
+            </div>
+          </article>
+
+          <section class="panel writing-history" id="writingHistory" hidden>
+            <h2>Мои попытки</h2>
+            <div id="writingHistoryItems"></div>
+          </section>
+        </div>
+
+        <aside class="panel writing-plan" id="writingPlan" aria-labelledby="writingPlanTitle">
+          <h2 id="writingPlanTitle">Writing Plus</h2>
+          <p class="writing-price" id="writingPrice"></p>
+          <p class="panel-hint" id="writingPaymentTerms">Один платёж. Без автопродления.</p>
+          <ul class="writing-benefits">
+            <li id="writingCheckLimit"></li>
+            <li>Сравнение первой и исправленной версии</li>
+            <li>Отчёт о повторяющихся ошибках</li>
+          </ul>
+          <p class="writing-plan-state" id="writingAccess" hidden></p>
+          <button type="button" class="btn primary" id="writingBuy" hidden>Открыть доступ</button>
+          <p class="test-message" id="writingPaymentStatus" role="status"></p>
+          <div class="writing-trends" id="writingTrends" hidden></div>
+          <details class="writing-recovery" id="writingRecovery">
+            <summary>Восстановить доступ по коду</summary>
+            <div id="writingRecoveryOwn" hidden>
+              <label for="writingCode">Твой код доступа</label>
+              <input id="writingCode" type="text" readonly spellcheck="false" autocomplete="off">
+              <button class="btn subtle" type="button" id="writingCopyCode">Скопировать код</button>
+              <p class="panel-hint">Сохрани код для входа в другом браузере. С ним можно открыть твой доступ и историю.</p>
+            </div>
+            <form id="writingRestore">
+              <div class="field"><label for="writingRestoreCode">Код доступа</label><input id="writingRestoreCode" required maxlength="80" spellcheck="false" autocomplete="off"></div>
+              <button type="submit" class="btn subtle">Восстановить</button>
+            </form>
+            <p class="test-message" id="writingRecoveryStatus" role="status"></p>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tests" class="tab-content">
+      <div class="section-heading">
+        <h1>Тесты IELTS</h1>
+        <p>Практикуй Listening, Reading, Writing и Speaking с таймером.</p>
+      </div>
+
+      <div id="testCatalog" class="test-catalog">
+        <div class="test-catalog-grid">
+          <form class="panel test-picker" id="practiceForm">
+            <h2>Тематические тесты</h2>
+            <p class="panel-hint">Выбери сложность заданий по шкале CEFR и тему.</p>
+            <div class="test-selects">
+              <div class="field">
+                <label for="testLevel">Уровень</label>
+                <select id="testLevel"></select>
+              </div>
+              <div class="field">
+                <label for="testTopic">Тема</label>
+                <select id="testTopic"></select>
+              </div>
+            </div>
+            <p class="panel-hint" id="practiceDuration"></p>
+            <button type="submit" class="btn primary">Начать тренировку</button>
+          </form>
+          <div class="panel placement-panel">
+            <h2>Вступительный тест</h2>
+            <p class="panel-hint">Задания от A1 до C2. Результат даст ориентир для практики. Официальный балл IELTS по нему не выставляется.</p>
+            <p id="placementStatus" class="placement-status"></p>
+            <button type="button" id="placementStart" class="btn subtle">Открыть вступительный тест</button>
+            <div id="placementHistory"></div>
+          </div>
+        </div>
+        <div class="panel test-results" id="testResults" hidden></div>
+      </div>
+
+      <div class="panel test-session" id="testSession" hidden>
+        <div class="test-session-header">
+          <div><p id="examTitle" class="panel-hint"></p><h2 id="sectionTitle" tabindex="-1"></h2></div>
+          <span id="sectionClock" class="test-clock" role="timer"></span>
+        </div>
+        <ol id="examSteps" class="exam-steps" aria-label="Секции теста"></ol>
+        <div id="examBody"></div>
+        <div class="test-actions">
+          <button type="button" id="advanceExam" class="btn primary"></button>
+          <button type="button" id="exitExam" class="btn subtle">Выйти из теста</button>
+        </div>
+        <p class="test-message" id="examMessage" role="status"></p>
+      </div>
+    </section>
+
+    <section id="grammar" class="tab-content">
+      <div class="section-heading">
+        <h1>Грамматика</h1>
+        <p>Уроки с преподавателями, задания по правилу и практика на собственных примерах.</p>
+      </div>
+      <div class="academy-layout">
+        <aside class="panel academy-topics">
+          <div class="field"><label for="grammarGroup">Раздел</label><select id="grammarGroup"></select></div>
+          <div class="field"><label for="grammarTopic">Тема</label><select id="grammarTopic"></select></div>
+          <div id="grammarOverview"></div>
+        </aside>
+        <article class="panel academy-lesson" id="grammarLesson"></article>
+      </div>
+    </section>
+
+    <section id="library" class="tab-content">
+      <div class="section-heading">
+        <h1>Библиотека</h1>
+        <p>Полные книги на английском. Нажми на слово в тексте, чтобы перевести его и добавить в карточки.</p>
+      </div>
+      <div class="panel academy-shelf" id="bookShelf">
+        <div class="field academy-level"><label for="bookLevel">Уровень чтения</label><select id="bookLevel"></select></div>
+        <p class="panel-hint">Уровень помогает выбрать книгу. В оригиналах встречаются слова и конструкции сложнее указанного уровня.</p>
+        <div class="book-grid" id="bookGrid"></div>
+        <p class="test-message" id="bookStatus" role="status"></p>
+        <details class="academy-transcript" id="legacyBooks" hidden>
+          <summary>Ранее открытые учебные тексты</summary>
+          <div class="book-grid" id="legacyBookGrid"></div>
+        </details>
+      </div>
+      <article class="panel book-reader" id="bookReader" hidden></article>
+    </section>
+
+    <section id="listening" class="tab-content">
+      <div class="section-heading">
+        <h1>Аудирование</h1>
+        <p>Диалоги, новости, интервью и лекции. Прослушай материал и ответь на вопросы.</p>
+      </div>
+      <div class="panel academy-filters">
+        <div class="field"><label for="listeningLevel">Уровень</label><select id="listeningLevel"></select></div>
+        <div class="field"><label for="listeningTopic">Материал</label><select id="listeningTopic"></select></div>
+      </div>
+      <article class="panel academy-listening" id="listeningLesson"></article>
+    </section>
+
+    <section id="dictionary" class="tab-content">
+      <div class="section-heading">
+        <h1>Словарь</h1>
+        <p>Лексика по уровням A1–C2. Открой слово для перевода, примера и добавления в карточки.</p>
+      </div>
+      <div class="panel">
+        <div class="academy-filters dictionary-filters">
+          <div class="field"><label for="dictionaryLevel">Уровень</label><select id="dictionaryLevel"></select></div>
+          <div class="field"><label for="dictionarySearch">Слово на английском</label><input id="dictionarySearch" lang="en" type="search" placeholder="Например, reliable" maxlength="80"></div>
+        </div>
+        <p class="panel-hint" id="dictionaryCount"></p>
+        <div class="dictionary-grid" id="dictionaryEntries"></div>
+        <div class="academy-toolbar dictionary-pages" id="dictionaryPages"></div>
+        <p class="panel-hint dictionary-credit">A1–B2 · CEFR-J Wordlist 1.5, Yukio Tono / TUFS. C1–C2 · Octanove Vocabulary Profile 1.0, Octanove Labs, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener noreferrer">Источники словаря</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="studyMenu" class="study-drawer" aria-labelledby="studyMenuTitle">
+    <div class="drawer-heading">
+      <h2 id="studyMenuTitle">Учебные разделы</h2>
+      <button type="button" class="header-icon" id="closeStudyMenu" aria-label="Закрыть меню">×</button>
+    </div>
+    <nav aria-label="Учебные разделы">
+      <button type="button" data-study="grammar">Грамматика</button>
+      <div class="drawer-subnav" id="drawerGrammarGroups"></div>
+      <button type="button" data-study="library">Библиотека</button>
+      <button type="button" data-study="listening">Аудирование</button>
+      <button type="button" data-study="dictionary">Словарь</button>
+    </nav>
+  </dialog>
+
+  <dialog id="academyWord" class="placement-dialog word-dialog" aria-labelledby="wordTitle">
+    <div class="drawer-heading"><h2 id="wordTitle" lang="en"></h2><button class="header-icon" type="button" id="wordClose" aria-label="Закрыть перевод">×</button></div>
+    <p id="wordExample" lang="en" class="word-example"></p>
+    <div class="field"><label for="wordTranslation">Перевод</label><input id="wordTranslation" lang="ru" maxlength="160" placeholder="Подбираю перевод…"></div>
+    <button type="button" class="btn primary" id="wordSave" disabled>В карточки</button>
+    <p class="test-message" id="wordStatus" role="status"></p>
+  </dialog>
+
+  <dialog id="placementIntro" class="placement-dialog" aria-labelledby="placementIntroTitle">
+    <h2 id="placementIntroTitle">Узнай свой стартовый уровень</h2>
+    <p id="placementIntroText">Пройди четыре короткие секции, чтобы выбрать сложность заданий. Повторный вариант откроется через календарный месяц после прохождения.</p>
+    <div class="test-actions">
+      <button type="button" id="introStart" class="btn primary">Открыть тест</button>
+      <form method="dialog"><button class="btn subtle">Позже</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="exitDialog" class="placement-dialog" aria-labelledby="exitDialogTitle">
+    <h2 id="exitDialogTitle">Выйти из теста?</h2>
+    <p id="exitDialogText"></p>
+    <div class="test-actions">
+      <form method="dialog"><button class="btn primary">Продолжить тест</button></form>
+      <button type="button" id="confirmExit" class="btn subtle">Выйти без сохранения попытки</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="test-bank.js"></script>
+  <script src="tests.js"></script>
+  <script src="study-streak.js"></script>
+  <script src="focus-audio.js"></script>
+  <script src="study-extras.js"></script>
+  <script src="academy-grammar.js"></script>
+  <script src="academy-lesson-videos.js"></script>
+  <script src="academy-full-books.js"></script>
+  <script src="academy-books.js"></script>
+  <script src="academy-listening.js"></script>
+  <script src="academy-vocabulary.js"></script>
+  <script src="academy.js"></script>
+  <script src="writing-tasks.js"></script>
+  <script src="writing.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+.writing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(190px, 1fr);
+  align-items: center;
+  gap: clamp(21px, 4vw, 52px);
+  padding: clamp(21px, 5vw, 54px);
+  border: 1px solid #5f5287;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 93% 0%, #504179, transparent 60%), #292145;
+  color: #fcfaff;
+}
+.writing-kicker { color: #d9cbff; font-weight: 750; font-size: .85rem; }
+.writing-hero h1 { margin: 9px 0 12px; font-size: clamp(2rem, 4.6vw, 3.55rem); line-height: 1.04; letter-spacing: -.053em; }
+.writing-hero p:not(.writing-kicker) { max-width: 49ch; color: #e8e0f6; }
+.writing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; margin-top: 14px; }
+.writing-start.btn { text-decoration: none; background: #f5edff; color: #352457; }
+.writing-start:hover { background: #e6d8ff; }
+.writing-example-link { padding: 8px 2px; border: 0; background: none; color: #f6edff; text-decoration: underline; text-underline-offset: 4px; }
+.writing-steps { margin: 0; padding: 15px 17px 15px 38px; border: 1px solid #8874ae; border-radius: 16px; background: #ffffff0c; }
+.writing-steps li { padding: 7px 0 7px 3px; }
+.writing-steps li::marker { color: #e2d4ff; font-weight: 750; }
+.writing-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
+.writing-workspace { display: grid; gap: 18px; min-width: 0; }
+.writing-panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.writing-label { padding: 3px 8px; border-radius: 7px; background: var(--academy-soft); color: var(--academy-violet); font-weight: 680; font-size: .77rem; }
+.writing-editor, .writing-result, .writing-plan { scroll-margin-top: 130px; }
+.writing-editor select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--academy-input); color: var(--ink); font: inherit; }
+.writing-editor .field, .writing-recovery form { margin-top: 12px; }
+.writing-prompt, .writing-exercise { padding: 12px; border-radius: 10px; background: var(--academy-soft); }
+.writing-prompt { margin-top: 10px; }
+.writing-editor textarea { width: 100%; min-height: 240px; }
+.writing-editor > .panel-hint:last-child { margin-top: 12px; }
+.writing-plan { border-color: var(--academy-line); }
+.writing-price { margin-top: 6px; font-size: 1.8rem; font-weight: 760; letter-spacing: -.04em; }
+.writing-price span { padding-left: 5px; font-size: .88rem; font-weight: 550; color: var(--muted); letter-spacing: normal; }
+.writing-benefits { display: grid; gap: 7px; padding-left: 19px; margin: 14px 0; }
+.writing-plan .btn.primary { width: 100%; }
+.writing-plan-state { margin: 10px 0; color: var(--success); font-weight: 700; }
+.writing-recovery, .writing-trends { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
+.writing-recovery summary { color: var(--academy-violet); cursor: pointer; }
+.writing-recovery input { width: 100%; }
+.writing-recovery .btn { margin-top: 6px; }
+.writing-recovery label { display: block; margin-top: 8px; }
+.writing-example { margin-top: 16px; }
+.writing-example p, .writing-criterion p, .writing-exercise p, .writing-comparison p { margin-top: 6px; }
+.writing-example s { color: var(--danger); }
+.writing-criteria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.writing-criterion { padding: 11px; border: 1px solid var(--border); border-radius: 11px; overflow-wrap: anywhere; }
+.writing-criterion h3, .writing-exercise h3, .writing-comparison h3, .writing-trends h3 { margin: 0; font-size: 1rem; }
+.writing-criterion blockquote { margin: 8px 0 0; padding-left: 9px; border-left: 2px solid var(--academy-violet); color: var(--muted); }
+.writing-exercise, .writing-comparison { margin-top: 12px; }
+.writing-comparison ul, .writing-trends ul { padding-left: 19px; margin: 7px 0 0; }
+.writing-history button { display: block; width: 100%; margin-top: 7px; text-align: left; }
+.writing-crosslink { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin-bottom: 15px; }
+
+@media (max-width: 780px) {
+  .writing-hero, .writing-grid { grid-template-columns: minmax(0, 1fr); }
+  .writing-steps { display: flex; flex-wrap: wrap; gap: 0 28px; }
+}
+@media (max-width: 490px) {
+  .tabs .tab-btn { font-size: .73rem; padding-inline: 5px; }
+  .writing-hero { border-radius: 18px; }
+  .writing-steps { display: block; }
+  .writing-criteria { grid-template-columns: minmax(0, 1fr); }
+}
