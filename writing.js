@@ -46,6 +46,7 @@
   function focusPlan() {
     $("writingPlan").scrollIntoView({ block: "start" });
     if (!buy.hidden) buy.focus({ preventScroll: true });
+    else $("writingPlanTitle").focus({ preventScroll: true });
   }
 
   function updateWords() {
@@ -231,9 +232,17 @@
     openSection("writing");
     $("writingStart").focus();
   });
+  $("writingPlanLink").addEventListener("click", focusPlan);
+  $("openWritingPlus").addEventListener("click", () => {
+    openSection("writing");
+    focusPlan();
+  });
 
   if (publicDemo) {
-    $("writingPlan").hidden = true;
+    $("writingPrice").replaceChildren("$9", el("span", "за 30 дней"));
+    $("writingCheckLimit").textContent = "Первый разбор бесплатно, затем до 12 дополнительных проверок";
+    $("writingPaymentStatus").textContent = "Предпросмотр тарифа. Покупка и индивидуальные разборы будут доступны после запуска сервера.";
+    $("writingRecovery").hidden = true;
     $("writingSelfCheck").hidden = false;
     $("writingIntro").textContent = "Напиши эссе и пройдись по четырём критериям самопроверки. Черновик сохранится в этом браузере.";
     $("writingSteps").children[1].textContent = "Проверь структуру и аргументы";
@@ -255,7 +264,8 @@
       $("writingSelfCheck").scrollIntoView({ block: "start" });
       $("writingSelfCheckTitle").focus({ preventScroll: true });
     });
-    if (url.hash === "#writing") openSection("writing");
+    if (url.hash === "#writing" || url.hash === "#writing-plus") openSection("writing");
+    if (url.hash === "#writing-plus") requestAnimationFrame(focusPlan);
     return;
   }
 
@@ -357,5 +367,6 @@
   document.addEventListener("ielts-section-change", ({ detail }) => {
     if (detail === "writing" && !reviewing) load().catch(error => { reviewStatus.textContent = error.message; });
   });
-  if (order || url.hash === "#writing") openSection("writing");
+  if (order || url.hash === "#writing" || url.hash === "#writing-plus") openSection("writing");
+  if (url.hash === "#writing-plus") requestAnimationFrame(focusPlan);
 })();

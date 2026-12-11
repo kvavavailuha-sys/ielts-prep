@@ -380,6 +380,8 @@
   const wordInput = $("wordTranslation");
   const wordButton = $("wordSave");
   const wordStatus = $("wordStatus");
+  const sentenceButton = $("wordSentenceButton");
+  const sentenceResult = $("wordSentenceResult");
   let lookedUpWord;
 
   async function openWord(term, sentence = "") {
@@ -391,27 +393,19 @@
     lookedUpWord = { term, context: sentence };
     $("wordTitle").textContent = term;
     $("wordExample").textContent = sentence;
+    sentenceButton.hidden = !sentence || new TextEncoder().encode(sentence).length > 450;
+    sentenceButton.disabled = false;
+    sentenceResult.hidden = true;
+    sentenceResult.textContent = "";
     wordInput.value = "";
     wordButton.disabled = true;
     wordStatus.textContent = "Подбираю перевод и пример…";
     if (!wordDialog.open) wordDialog.showModal();
-    if (publicDemo) {
-      wordInput.placeholder = "Введи перевод";
-      const saved = savedTranslation(term, "en");
-      if (saved) {
-        wordInput.value = saved.translation;
-        lookedUpWord.context = sentence || saved.context;
-        $("wordExample").textContent = lookedUpWord.context;
-        wordButton.disabled = false;
-      }
-      wordStatus.textContent = saved ? "Перевод из твоей колоды." : "Введи перевод, чтобы сохранить слово и пример в карточки.";
-      return;
-    }
     const lookup = JSON.stringify([term.toLowerCase(), sentence]);
     try {
-      const result = translations.get(lookup) || await postJson("/api/card", {
+      const result = translations.get(lookup) || (publicDemo ? await quickTranslation(term, "en", sentence, controller.signal) : await postJson("/api/card", {
         term, source: "en", context: sentence
-      }, controller.signal);
+      }, controller.signal));
       if (wordRequest !== controller) return;
       if (!result.translation?.trim()) throw new Error("Модель не вернула перевод.");
       translations.set(lookup, result);
@@ -419,11 +413,29 @@
       $("wordExample").textContent = lookedUpWord.context;
       if (!wordInput.value.trim()) wordInput.value = result.translation;
       wordButton.disabled = !wordInput.value.trim();
-      wordStatus.textContent = "";
+      wordStatus.textContent = sentence ? "Значение слова зависит от контекста. При необходимости переведи предложение целиком." : "";
     } catch (error) {
       if (wordRequest === controller) wordStatus.textContent = `${error.message} Перевод можно ввести вручную.`;
     }
   }
+
+  sentenceButton.addEventListener("click", async () => {
+    if (sentenceButton.disabled || !wordRequest || !lookedUpWord?.context) return;
+    const request = wordRequest;
+    const sentence = lookedUpWord.context;
+    sentenceButton.disabled = true;
+    sentenceResult.hidden = false;
+    sentenceResult.textContent = "Перевожу предложение…";
+    try {
+      const translation = publicDemo ? await quickSentenceTranslation(sentence, request.signal)
+        : (await postJson("/api/translate-sentence", { text: sentence }, request.signal)).translation;
+      if (wordRequest === request) sentenceResult.textContent = translation;
+    } catch (error) {
+      if (wordRequest === request) sentenceResult.textContent = error.message;
+    } finally {
+      if (wordRequest === request) sentenceButton.disabled = false;
+    }
+  });
 
   $("wordClose").addEventListener("click", () => wordDialog.close());
   wordDialog.addEventListener("close", () => {

@@ -99,7 +99,7 @@
   function offerPlacement() {
     if (publicDemo) return;
     const cycle = lastPlacement()?.nextAt ?? "initial";
-    const openingWriting = document.readyState === "loading" && (location.hash === "#writing" || new URLSearchParams(location.search).has("writing_checkout"));
+    const openingWriting = document.readyState === "loading" && (["#writing", "#writing-plus"].includes(location.hash) || new URLSearchParams(location.search).has("writing_checkout"));
     if (openingWriting || $("writing").classList.contains("active")) return;
     if (state.attempt || !placementReady() || state.promptedFor === cycle || intro.open || exitDialog.open) return;
     state.promptedFor = cycle;

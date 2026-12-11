@@ -229,14 +229,16 @@ function cancelLookup() {
 async function fillCardFields(request, term, source) {
   setCardStatus("Подбираю перевод и пример…", "loading");
   try {
-    const result = await postJson("/api/card", { term, source }, request.controller.signal);
+    const result = savedTranslation(term, source) || (publicDemo
+      ? await quickTranslation(term, source, "", request.controller.signal)
+      : await postJson("/api/card", { term, source }, request.controller.signal));
     if (pendingLookup !== request) return false;
     if (typeof result.translation !== "string" || typeof result.context !== "string") {
       throw new Error("Не получилось подобрать перевод и пример. Попробуй ещё раз.");
     }
     if (!transInput.value.trim()) transInput.value = result.translation;
-    if (!contextInput.value.trim()) contextInput.value = result.context;
-    setCardStatus("");
+    if (!contextInput.value.trim()) contextInput.value = result.context || (!publicDemo ? teachingSentence(source === "en" ? term : result.translation) : "");
+    setCardStatus(contextInput.value ? "" : "Перевод готов. Для этого слова не найден пример; его можно добавить.");
     return true;
   } catch (error) {
     if (pendingLookup === request) setCardStatus(error.message, "error");
@@ -255,17 +257,6 @@ function requestSuggestion() {
   if (!language || language !== sourceLanguage) {
     setCardStatus("Введи слово или короткую фразу на выбранном языке.", "error");
     return false;
-  }
-  if (publicDemo) {
-    const cached = savedTranslation(term, language);
-    if (!cached) {
-      setCardStatus("Введи перевод вручную. В демо автозаполнение использует твою колоду.", "");
-      return false;
-    }
-    if (!transInput.value.trim()) transInput.value = cached.translation;
-    if (!contextInput.value.trim()) contextInput.value = cached.context;
-    setCardStatus("");
-    return true;
   }
   if (window.location.protocol === "file:") {
     setCardStatus("Для автоперевода открой тренажёр по адресу http://127.0.0.1:3000.", "error");
@@ -348,8 +339,8 @@ const micBtn = document.getElementById("micBtn");
 const speakOutBtn = document.getElementById("speakOutBtn");
 const aiResultBox = document.getElementById("aiResultBox");
 if (publicDemo) {
-  document.getElementById("cardHint").textContent = "Введи слово и перевод. Если слово уже есть в колоде, перевод заполнится автоматически.";
-  transInput.placeholder = "Введи перевод";
+  document.getElementById("cardHint").textContent = "Введи слово на русском или английском. Перевод подберётся автоматически.";
+  document.getElementById("translationCredit").hidden = false;
   document.getElementById("tutorIntro").textContent = "Набери ответ или потренируйся диктовать по-английски.";
   checkBtn.hidden = true;
   speakOutBtn.hidden = true;

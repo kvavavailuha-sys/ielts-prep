@@ -70,6 +70,7 @@
         <p>Сохраняй новые слова и повторяй их с примерами.</p>
         <a class="btn subtle deck-jump" href="#myDeck">Повторить карточки ↓</a>
       </div>
+      <button type="button" class="plus-banner" id="openWritingPlus"><span><strong>Writing Plus</strong><span>Разбор эссе и сравнение исправленных версий</span></span><span class="plus-link">Подробнее →</span></button>
       <figure class="study-quote" id="studyQuote">
         <span class="quote-mark" aria-hidden="true">“</span>
         <div class="quote-content">
@@ -88,6 +89,7 @@
         <form class="panel add-card-form" id="addCardForm">
           <h2>Новая карточка</h2>
           <p class="panel-hint" id="cardHint">Введи слово. Перевод и пример появятся автоматически.</p>
+          <p class="translation-credit panel-hint" id="translationCredit" hidden>Перевод: модель браузера или <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a> (запрошенное слово передаётся сервису). Примеры из учебных материалов, книг и <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary</a>.</p>
           <div class="language-switch">
             <span id="sourceLanguage" class="language-name language-source">Английский</span>
             <button type="button" id="swapLanguages" class="swap-btn" aria-label="Поменять языки местами" title="Поменять языки местами">⇄</button>
@@ -187,6 +189,7 @@
           <div class="writing-actions">
             <a href="#writingEditor" class="btn writing-start" id="writingStart">Начать бесплатный разбор</a>
             <button type="button" class="writing-example-link" id="writingExampleButton" aria-controls="writingExample" aria-expanded="false">Посмотреть пример</button>
+            <button type="button" class="writing-example-link" id="writingPlanLink">Writing Plus</button>
           </div>
         </div>
         <ol class="writing-steps" id="writingSteps" aria-label="Этапы практики">
@@ -240,6 +243,7 @@
           </section>
         </div>
 
+        <div class="writing-sidebar">
         <aside class="panel writing-plan" id="writingSelfCheck" hidden aria-labelledby="writingSelfCheckTitle">
           <h2 id="writingSelfCheckTitle" tabindex="-1">Чек-лист эссе</h2>
           <p id="writingSelfCheckResult" class="panel-hint" role="status"></p>
@@ -252,7 +256,8 @@
         </aside>
 
         <aside class="panel writing-plan" id="writingPlan" aria-labelledby="writingPlanTitle">
-          <h2 id="writingPlanTitle">Writing Plus</h2>
+          <h2 id="writingPlanTitle" tabindex="-1">Writing Plus</h2>
+          <p class="panel-hint">Для подготовки к IELTS Writing Task 2 с персональной обратной связью.</p>
           <p class="writing-price" id="writingPrice"></p>
           <p class="panel-hint" id="writingPaymentTerms">Один платёж. Без автопродления.</p>
           <ul class="writing-benefits">
@@ -263,6 +268,13 @@
           <p class="writing-plan-state" id="writingAccess" hidden></p>
           <button type="button" class="btn primary" id="writingBuy" hidden>Открыть доступ</button>
           <p class="test-message" id="writingPaymentStatus" role="status"></p>
+          <details id="writingPlusSample" class="writing-recovery">
+            <summary>Как выглядит сравнение версий?</summary>
+            <p class="panel-hint">Пример результата</p>
+            <p lang="en"><s>Working at home give people more time.</s></p>
+            <p lang="en">Working at home <strong>gives</strong> people more time.</p>
+            <div class="writing-exercise"><strong>Грамматика</strong><p>Согласование глагола исправлено в этом примере.</p><p>В личном отчёте будут замечания по твоему тексту и повторяющиеся ошибки.</p></div>
+          </details>
           <div class="writing-trends" id="writingTrends" hidden></div>
           <details class="writing-recovery" id="writingRecovery">
             <summary>Восстановить доступ по коду</summary>
@@ -279,6 +291,7 @@
             <p class="test-message" id="writingRecoveryStatus" role="status"></p>
           </details>
         </aside>
+        </div>
       </div>
     </section>
 
@@ -413,6 +426,8 @@
   <dialog id="academyWord" class="placement-dialog word-dialog" aria-labelledby="wordTitle">
     <div class="drawer-heading"><h2 id="wordTitle" lang="en"></h2><button class="header-icon" type="button" id="wordClose" aria-label="Закрыть перевод">×</button></div>
     <p id="wordExample" lang="en" class="word-example"></p>
+    <button type="button" id="wordSentenceButton" class="btn subtle" hidden>Перевести предложение</button>
+    <p class="word-sentence-result panel-hint" id="wordSentenceResult" role="status" hidden></p>
     <div class="field"><label for="wordTranslation">Перевод</label><input id="wordTranslation" lang="ru" maxlength="160" placeholder="Подбираю перевод…"></div>
     <button type="button" class="btn primary" id="wordSave" disabled>В карточки</button>
     <p class="test-message" id="wordStatus" role="status"></p>
@@ -436,6 +451,7 @@
     </div>
   </dialog>
 
+  <script src="translation.js"></script>
   <script src="app.js"></script>
   <script src="test-bank.js"></script>
   <script src="tests.js"></script>

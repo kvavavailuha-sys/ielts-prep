@@ -21,6 +21,18 @@
 .writing-steps li::marker { color: #e2d4ff; font-weight: 750; }
 .writing-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
 .writing-workspace { display: grid; gap: 18px; min-width: 0; }
+.writing-sidebar { display: grid; gap: 18px; min-width: 0; }
+.plus-banner {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--academy-line);
+  border-radius: 14px; background: var(--academy-soft); color: var(--ink); text-align: left;
+}
+.plus-banner > span:first-child { display: grid; gap: 3px; }
+.plus-banner > span:first-child span { font-size: .84rem; color: var(--muted); }
+.plus-banner .plus-link { color: var(--academy-violet); font-size: .8rem; font-weight: 720; white-space: nowrap; }
+.plus-banner:hover { border-color: var(--academy-violet); }
+.translation-credit { font-size: .73rem; }
+.translation-credit a { color: var(--academy-violet); }
 .writing-panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .writing-label { padding: 3px 8px; border-radius: 7px; background: var(--academy-soft); color: var(--academy-violet); font-weight: 680; font-size: .77rem; }
 .writing-editor, .writing-result, .writing-plan { scroll-margin-top: 130px; }
@@ -58,6 +70,7 @@
   .writing-steps { display: flex; flex-wrap: wrap; gap: 0 28px; }
 }
 @media (max-width: 490px) {
+  .plus-banner { padding: 11px 12px; }
   .tabs .tab-btn { font-size: .73rem; padding-inline: 5px; }
   .writing-hero { border-radius: 18px; }
   .writing-steps { display: block; }

@@ -367,6 +367,8 @@
 .book-reader > label { margin-top: 15px; }
 .word-example { margin-bottom: 12px; padding: 8px 10px; border-radius: 8px; background: var(--academy-soft); overflow-wrap: anywhere; }
 .word-example:empty { display: none; }
+.word-sentence-result { margin-block: 8px 12px; overflow-wrap: anywhere; }
+#wordSentenceButton { margin-bottom: 8px; }
 .dictionary-entry {
   display: grid;
   gap: 4px;

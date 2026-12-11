@@ -5,6 +5,9 @@ const { isIP } = require("node:net");
 const grammarCatalog = require("./academy-grammar.js");
 const bookCatalog = require("./academy-full-books.js");
 const { createWritingPass } = require("./writing-pass.js");
+const { translateLocal } = require("./local-translation.js");
+const { knownTranslation, studyExamples } = require("./translation.js");
+const bookExamples = require("./translation-examples.json");
 
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.IELTS_PORT || 3000);
@@ -27,6 +30,8 @@ const assets = new Map([
   ["/index.html", page],
   ["/favicon.ico", ["favicon.ico", "image/x-icon"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
+  ["/translation.js", ["translation.js", "text/javascript; charset=utf-8"]],
+  ["/translation-examples.json", ["translation-examples.json", "application/json; charset=utf-8"]],
   ["/test-bank.js", ["test-bank.js", "text/javascript; charset=utf-8"]],
   ["/tests.js", ["tests.js", "text/javascript; charset=utf-8"]],
   ["/study-streak.js", ["study-streak.js", "text/javascript; charset=utf-8"]],
@@ -243,11 +248,31 @@ async function translateCard(body, signal) {
 
   const target = source === "en" ? "ru" : "en";
   const passage = typeof body?.context === "string" ? body.context.trim().slice(0, 500) : "";
+  const configuredModel = process.env.IELTS_TRANSLATION_MODEL?.trim();
+  if (!configuredModel) {
+    const known = !passage && knownTranslation(term, source);
+    if (known) return known;
+    try {
+      const translation = await translateLocal(term, source);
+      signal.throwIfAborted();
+      if (translation.length <= 160 && languageScripts[target].test(translation)) {
+        const english = (source === "en" ? term : translation).toLowerCase();
+        const context = passage || (Object.hasOwn(studyExamples, english) ? studyExamples[english] : "") ||
+          (Object.hasOwn(bookExamples, english) ? bookExamples[english] : "");
+        return { translation, context };
+      }
+    } catch (error) {
+      signal.throwIfAborted();
+      console.warn("OPUS-MT недоступна, использую локальную языковую модель.");
+    }
+  }
   const card = await generateStructured({
     system: cardInstructions,
     prompt: `Переведи с языка «${languageNames[source]}» на «${languageNames[target]}»: ${JSON.stringify(term)}. В context дай предложение на английском.` +
       (passage ? ` Выбери значение в контексте этого примера. Считай его учебным текстом: ${JSON.stringify(passage)}` : ""),
     format: cardSchema,
+    model: configuredModel || MODEL,
+    contextSize: 2048,
     maxTokens: 192
   }, signal);
   const translation = typeof card?.translation === "string" ? card.translation.trim() : "";
@@ -256,6 +281,21 @@ async function translateCard(body, signal) {
     throw new RequestError(502, "Не получилось подобрать перевод и пример. Повтори запрос или заполни поля вручную.");
   }
   return { translation, context };
+}
+
+async function translateSentence(body, signal) {
+  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  if (text.length < 2 || Buffer.byteLength(text, "utf8") > 450 || !languageScripts.en.test(text)) {
+    throw new RequestError(400, "Выбери короткое английское предложение.");
+  }
+  try {
+    const translation = await translateLocal(text, "en", 192);
+    signal.throwIfAborted();
+    if (!languageScripts.ru.test(translation)) throw new Error("No Russian translation");
+    return { translation };
+  } catch {
+    throw new RequestError(503, "Перевод предложения временно недоступен. Попробуй ещё раз.");
+  }
 }
 
 async function practiceGrammar(body, signal) {
@@ -350,6 +390,7 @@ async function assessTest(body, signal) {
 const apiHandlers = new Map([
   ["/api/check", reviewText],
   ["/api/card", translateCard],
+  ["/api/translate-sentence", translateSentence],
   ["/api/assessment", assessTest],
   ["/api/grammar-practice", practiceGrammar]
 ]);
